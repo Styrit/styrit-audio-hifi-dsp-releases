@@ -1,86 +1,45 @@
 # Windows setup for the optional Styrit test driver
 
-This guide covers Windows 10 and Windows 11 x64. The optional Styrit Virtual Audio
-Driver is test signed; it is not Microsoft certified. Prepare Windows yourself
-before selecting the driver component. Setup and the app never change boot or
-security settings and never restart Windows automatically.
+The driver supports Windows 10/11 x64 and is test signed, not Microsoft certified.
+The complete app setup contains the approved driver. Without a saved component choice,
+setup preselects **App + Styrit Virtual Audio Driver** on prepared Windows.
+**App only** is for testing, needs no Windows preparation and has no bit-perfect playback.
 
-## Choose an installation mode
+## Prepare Windows for the driver
 
-- **App only** works without preparing Windows. It does not install drivers or
-  certificates. Other audio sources remain available, and an existing compatible
-  Styrit driver can still be used.
-- **App with Styrit driver** installs the app for your user and the optional driver
-  for the whole computer. The driver step requires administrator permission and
-  the prerequisites below.
-
-Release 0.1.0 is an app-only installer and requires a separately installed driver
-for the Styrit source. This guide also describes the optional driver component
-planned for 0.2.0; it does not mean that component has already been released.
-
-## Prepare Windows
-
-1. **Make sure your BitLocker recovery key is accessible.** Firmware and boot
-   changes can trigger recovery. Follow Microsoft's
-   [BitLocker recovery guidance](https://learn.microsoft.com/en-us/windows/security/operating-system-security/data-protection/bitlocker/bitlocker-key-management-faq)
-   before making changes. On a managed computer, contact your administrator.
-2. **Disable Secure Boot in firmware.** Follow your computer manufacturer's
-   instructions. If the system does not support Secure Boot, this step does not apply.
-3. Open **Command Prompt as administrator** and run:
+1. Make your BitLocker recovery key accessible before changing firmware or boot settings. See [Microsoft recovery guidance](https://learn.microsoft.com/en-us/windows/security/operating-system-security/data-protection/bitlocker/bitlocker-key-management-faq). On managed computers, contact your administrator.
+2. Disable Secure Boot in firmware if supported; follow the computer manufacturer's instructions.
+3. Open Command Prompt as administrator and run:
 
    ```cmd
    bcdedit /set testsigning on
    ```
 
-4. **Restart Windows yourself.** The command changes a boot option; it does not
-   enable test signing in the session that is already running. See Microsoft's
-   [test-signing instructions](https://learn.microsoft.com/en-us/windows-hardware/drivers/install/the-testsigning-boot-configuration-option).
-5. Run the complete Styrit setup again. It checks the active Windows session
-   before offering driver installation.
+4. Restart Windows yourself. The command does not enable test signing in the already running session. See [Microsoft test-signing instructions](https://learn.microsoft.com/en-us/windows-hardware/drivers/install/the-testsigning-boot-configuration-option).
+5. Close the app, run the complete Styrit setup and choose **App with Styrit driver**.
 
-The driver step is available only when test signing is active, Secure Boot is off
-or unsupported, and the memory-integrity state is supported by the package.
-Unknown or contradictory results block the driver step; **App only** remains available.
+Setup checks the active test-signing, Secure Boot and memory-integrity state. Unknown
+or unsupported results block driver installation; **App only** remains available.
+Neither setup nor the app changes boot/security settings or restarts Windows.
 
-## Memory integrity (HVCI)
+Do not disable memory integrity (HVCI) as a general preparation step. Use the driver
+with HVCI only when the included package has been explicitly tested for it.
+Other Windows or organization policies may still prevent driver loading.
 
-Do not disable memory integrity as a blanket preparation step. Installation with
-HVCI enabled is offered only when the exact driver package has passed the relevant
-internal tests. If that package has not been approved for HVCI, use **App only**.
+## Install or repair
 
-Other Windows or organization policies can still prevent a driver from loading.
-The installer does not disable those policies. Report the error and review the
-Windows Code Integrity event log with your administrator if needed.
+1. Run the complete app setup; select **App with Styrit driver**. The driver is machine-wide and requires administrator permission; the app is installed for your user.
+2. Compare the displayed certificate SHA-256 fingerprint with the driver identity in the release notes before consenting. Only the fixed public certificate enters Local Machine Root and Trusted Publishers. A changed certificate requires new consent.
+3. Approve UAC only if you intended this installation. Declining certificate trust or cancelling UAC leaves the selected driver step incomplete.
+4. If Windows requests a restart, restart it yourself before using the Styrit source.
 
-## Install the driver and certificate
-
-Run the complete Styrit setup and select **App with Styrit driver**. To install
-or repair the driver later, run that setup again. The app does not contain driver
-installation or repair actions. Close the app before running setup manually.
-
-Approve the administrator prompt only if you intended to install the driver.
-Before importing the dedicated Styrit test certificate, the helper displays its
-SHA-256 fingerprint and explains its purpose. Compare it with the fingerprint
-published with the driver package before consenting. Only the package's fixed
-public certificate is added to the computer's Trusted Root and Trusted Publishers
-stores. Declining certificate trust or cancelling UAC does not complete the
-selected driver installation. A different certificate requires consent again.
-
-If Windows reports that a restart is required, restart it yourself before using
-the Styrit source. Other player processes are not forcibly closed.
+To add or repair the driver later, run the complete setup again. The app itself has
+no installation or repair action. Other player processes are not forcibly closed.
 
 ## Updates and removal
 
-The installer remembers your component choice for your user. An update without a
-saved choice, including an upgrade from 0.1.0, does not introduce a driver or
-certificate installation automatically. A compatible driver is reused without a
-new administrator prompt. If Windows no longer meets the prerequisites, the app
-can update while the optional driver step remains deferred. If you then try to
-start the Styrit source, the app explains why it cannot start. Prepare Windows
-using this guide and run the complete setup again to finish the driver step.
-
-Removing the app leaves the shared driver and test certificate installed. Use the
-separate **Styrit Virtual Audio Driver** uninstaller to remove the Styrit driver.
-The certificate is not removed automatically because other installations may
-still use it. Certificate removal or reverting Windows boot settings is a
-separate administrator decision.
+- Setup remembers your component choice. Updates reuse compatible installed drivers. Missing saved choice, including upgrades from 0.1.0, defaults to app-only.
+- If Windows preparation no longer permits the driver, the app can update while driver work is deferred. Prepare Windows and rerun complete setup to finish.
+- App-only can use other audio sources and an already compatible Styrit driver.
+- App uninstall retains the machine-wide driver and certificate. Use **Styrit Virtual Audio Driver** to remove the driver separately.
+- Certificate removal and reverting Windows boot settings are separate administrator decisions.
